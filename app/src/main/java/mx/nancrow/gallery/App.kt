@@ -32,6 +32,7 @@ import mx.nancrow.gallery.ui.screen.photos.PhotosScreen
 import kotlin.collections.*
 import android.Manifest.permission.READ_MEDIA_IMAGES
 import android.Manifest.permission.READ_EXTERNAL_STORAGE
+import mx.nancrow.gallery.ui.screen.album.AlbumScreen
 
 @Composable
 fun GalleryApp() {
@@ -123,9 +124,13 @@ fun GalleryApp() {
                 CollectionsScreen(
                     onPhotoClick = { id ->
                         navController.navigate(Screen.Detail.createRoute(id))
+                    },
+                    onAlbumClick = { albumId ->
+                        navController.navigate("album/$albumId")
                     }
                 )
             }
+
             composable(Screen.Organize.route) {
                 OrganizeScreen(
                     onPhotoClick = { id ->
@@ -139,6 +144,18 @@ fun GalleryApp() {
             ) { backStackEntry ->
                 val photoId = backStackEntry.arguments?.getLong("photoId")!!
                 PhotoDetailScreen(photoId = photoId)
+            }
+            composable(
+                route = "album/{albumId}",
+                arguments = listOf(navArgument("albumId") { type = NavType.LongType })
+            ) { backStackEntry ->
+                val albumId = backStackEntry.arguments?.getLong("albumId")!!
+                AlbumScreen(
+                    albumId = albumId,
+                    onPhotoClick = { id ->
+                        navController.navigate(Screen.Detail.createRoute(id))
+                    }
+                )
             }
         }
     }

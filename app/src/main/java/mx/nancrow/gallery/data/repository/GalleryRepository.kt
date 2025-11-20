@@ -7,4 +7,5 @@ interface GalleryRepository {
     suspend fun getAllPhotos(): List<Photo>
     suspend fun getPhotoById(id: Long): Photo?
     suspend fun getAlbums(): List<Album>
+    suspend fun getPhotosByAlbum(albumId: Long): List<Photo>
 }

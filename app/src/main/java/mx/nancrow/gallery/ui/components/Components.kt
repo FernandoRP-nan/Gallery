@@ -56,27 +56,6 @@ fun PhotoGridItem(
     }
 }
 
-// -------- MINIATURA PARA ROWS --------
-@Composable
-fun PhotoThumbnail(
-    photo: Photo,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .padding(4.dp)
-            .size(80.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-    ) {
-        AsyncImage(
-            model = photo.uri,
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize()
-        )
-    }
-}
-
 // -------- FILA DE ÁLBUM --------
 @Composable
 fun AlbumRow(

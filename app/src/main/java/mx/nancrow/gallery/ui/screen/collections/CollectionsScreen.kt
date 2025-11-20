@@ -15,7 +15,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 @Composable
 fun CollectionsScreen(
     viewModel: CollectionsViewModel = hiltViewModel(),
-    onPhotoClick: (Long) -> Unit
+    onPhotoClick: (Long) -> Unit,
+    onAlbumClick: (Long) -> Unit
 ) {
     val state by viewModel.uiState.collectAsState()
 
@@ -37,7 +38,7 @@ fun CollectionsScreen(
         items(state.albums) { album ->
             AlbumRow(
                 album = album,
-                onClick = { viewModel.onAlbumClick(album.id) }
+                onClick = { onAlbumClick(album.id) }
             )
         }
 

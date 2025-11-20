@@ -17,7 +17,9 @@ class MediaStoreGalleryRepository @Inject constructor(
 
         val projection = arrayOf(
             MediaStore.Images.Media._ID,
-            MediaStore.Images.Media.DATE_TAKEN
+            MediaStore.Images.Media.DATE_TAKEN,
+            MediaStore.Images.Media.BUCKET_ID,
+            MediaStore.Images.Media.BUCKET_DISPLAY_NAME
         )
 
         val sortOrder = "${MediaStore.Images.Media.DATE_TAKEN} DESC"
@@ -33,10 +35,15 @@ class MediaStoreGalleryRepository @Inject constructor(
         query?.use { cursor ->
             val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
             val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_TAKEN)
+            val bucketIdColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_ID)
+            val bucketNameColumn =
+                cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idColumn)
                 val date = cursor.getLong(dateColumn)
+                val bucketId = cursor.getLong(bucketIdColumn)
+                val bucketName = cursor.getString(bucketNameColumn)
 
                 val uri = Uri.withAppendedPath(
                     MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
@@ -49,7 +56,10 @@ class MediaStoreGalleryRepository @Inject constructor(
                         uri = uri.toString(),
                         dateTaken = date,
                         albums = emptyList(),
-                        isPinned = false
+                        isPinned = false,
+                        isDeleted = false,
+                        bucketId = bucketId,
+                        bucketName = bucketName
                     )
                 )
             }
@@ -58,16 +68,34 @@ class MediaStoreGalleryRepository @Inject constructor(
         return photos
     }
 
+
     override suspend fun getPhotoById(id: Long): Photo? {
         return getAllPhotos().find { it.id == id }
     }
 
     override suspend fun getAlbums(): List<Album> {
-        // Luego vas a poblar esto con álbumes reales
-        return listOf(
-            Album(1, "Favoritos"),
-            Album(2, "Personas"),
-            Album(3, "Viajes")
-        )
+        // A partir de las fotos, agrupamos por bucket
+        val photos = getAllPhotos()
+
+        return photos
+            .filter { it.bucketId != null }
+            .groupBy { it.bucketId!! }
+            .map { (bucketId, bucketPhotos) ->
+                val first = bucketPhotos.first()
+                Album(
+                    id = bucketId,
+                    name = first.bucketName ?: "Sin nombre",
+                    coverUri = first.uri,
+                    isSystem = true
+                )
+            }
+            .sortedBy { it.name.lowercase() }
     }
+
+    override suspend fun getPhotosByAlbum(albumId: Long): List<Photo> {
+        return getAllPhotos().filter { it.bucketId == albumId }
+    }
+
+
+
 }

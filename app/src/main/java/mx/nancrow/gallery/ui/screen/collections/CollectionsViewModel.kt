@@ -36,7 +36,7 @@ class CollectionsViewModel @Inject constructor(
 
             _uiState.value = CollectionsUiState(
                 pinnedPhotos = photos.filter { it.isPinned && !it.isDeleted },
-                albums = albums.filter { !it.isSystem },
+                albums = albums,
                 recentlyDeleted = photos.filter { it.isDeleted }
             )
         }
