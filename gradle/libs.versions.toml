@@ -1,0 +1,79 @@
+[versions]
+# Tooling
+kotlin = "1.9.24"
+android-gradle = "8.7.3"
+
+# AndroidX / Compose stack (compatibles con AGP 8.5)
+compose = "1.6.8"
+compose-compiler = "1.5.14"
+android-core = "1.13.1"
+material = "1.11.0"
+material3 = "1.2.1"
+navigation = "2.7.7"
+lifecycle = "2.8.3"
+coroutines = "1.7.3"
+coil = "2.6.0"
+
+# Hilt
+hilt = "2.51.1"
+hilt-navigation-compose = "1.2.0"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "android-gradle" }
+kotlin-android       = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+hilt-android         = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+
+[libraries]
+# ----------------------------
+# CORE
+# ----------------------------
+androidx-core-ktx   = { module = "androidx.core:core-ktx", version.ref = "android-core" }
+androidx-appcompat  = "androidx.appcompat:appcompat:1.7.0"
+
+material            = { module = "com.google.android.material:material", version.ref = "material" }
+material3           = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+
+# ----------------------------
+# HILT
+# ----------------------------
+hilt-android             = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+hilt-android-compiler    = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
+androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hilt-navigation-compose" }
+
+# ----------------------------
+# COMPOSE
+# ----------------------------
+compose-ui               = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+compose-ui-graphics      = { module = "androidx.compose.ui:ui-graphics", version.ref = "compose" }
+compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview", version.ref = "compose" }
+compose-ui-tooling       = { module = "androidx.compose.ui:ui-tooling", version.ref = "compose" }
+compose-material3        = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+
+# ----------------------------
+# NAVIGATION
+# ----------------------------
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigation" }
+
+# ----------------------------
+# LIFECYCLE
+# ----------------------------
+androidx-lifecycle-viewmodel        = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+androidx-lifecycle-runtime-compose  = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+
+# ----------------------------
+# COIL
+# ----------------------------
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
+
+# ----------------------------
+# COROUTINES
+# ----------------------------
+coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+
+# ----------------------------
+# TEST
+# ----------------------------
+junit                = "junit:junit:4.13.2"
+androidx-junit       = "androidx.test.ext:junit:1.1.5"
+androidx-espresso-core = "androidx.test.espresso:espresso-core:3.5.1"
+compose-ui-test      = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "compose" }

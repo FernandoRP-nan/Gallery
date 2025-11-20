@@ -1,0 +1,10 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Tema principal de la app -->
+    <style name="Theme.Gallery" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Aquí puedes agregar cosas si quieres, por ahora lo dejamos limpio -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+
+</resources>
