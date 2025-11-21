@@ -1,16 +1,21 @@
 // mx/nancrow/gallery/data/repository/DefaultGalleryRepository.kt
 package mx.nancrow.gallery.data.repository
 
+import mx.nancrow.gallery.data.datasource.MediaStoreDataSource
 import mx.nancrow.gallery.data.local.dao.PhotoStateDao
+import mx.nancrow.gallery.data.local.dao.AlbumDao
+import mx.nancrow.gallery.data.local.entity.CustomAlbumEntity
+import mx.nancrow.gallery.data.local.entity.PhotoAlbumCrossRef
 import mx.nancrow.gallery.data.local.entity.PhotoStateEntity
+import mx.nancrow.gallery.data.mappers.toDomain
 import mx.nancrow.gallery.data.model.Album
 import mx.nancrow.gallery.data.model.Photo
-import mx.nancrow.gallery.data.datasource.MediaStoreDataSource
 import javax.inject.Inject
 
 class DefaultGalleryRepository @Inject constructor(
     private val mediaStore: MediaStoreDataSource,
-    private val photoStateDao: PhotoStateDao
+    private val photoStateDao: PhotoStateDao,
+    private val albumDao: AlbumDao
 ) : GalleryRepository {
 
     override suspend fun getAllPhotos(): List<Photo> {
@@ -18,37 +23,78 @@ class DefaultGalleryRepository @Inject constructor(
         val states = photoStateDao.getAll().associateBy { it.id }
 
         return mediaPhotos.map { m ->
-            val s = states[m.id]
-            Photo(
-                id = m.id,
-                uri = m.uri,
-                dateTaken = m.dateTaken,
-                bucketId = m.bucketId,
-                bucketName = m.bucketName,
-                sizeBytes = m.sizeBytes,
-                mimeType = m.mimeType,
-                durationMillis = m.durationMillis,
-                // por ahora no tenemos álbumes personalizados en Room:
-                albums = emptyList(),
-                isPinned = s?.isPinned ?: false,
-                isDeleted = s?.isDeleted ?: false,
-                tags = emptyList()
-            )
+            val state = states[m.id]
+            m.toDomain(state)
         }
     }
 
-
     override suspend fun getPhotoById(id: Long): Photo? {
-        return getAllPhotos().find { it.id == id }
+        val mediaPhotos = mediaStore.getAllMediaStorePhotos()
+        val states = photoStateDao.getAll().associateBy { it.id }
+
+        val media = mediaPhotos.firstOrNull { it.id == id } ?: return null
+        val state = states[id]
+        return media.toDomain(state)
     }
 
     override suspend fun getAlbums(): List<Album> {
-        // agrupamos por bucket desde MediaStore
-        return mediaStore.getAlbumsFromBuckets()
+        val mediaPhotos = mediaStore.getAllMediaStorePhotos()
+
+        // 🔹 Álbumes del sistema (buckets de MediaStore)
+        val systemAlbums = mediaPhotos
+            .filter { it.bucketId != null }
+            .groupBy { it.bucketId!! }
+            .map { (bucketId, photosInBucket) ->
+                val first = photosInBucket.first()
+                Album(
+                    id = bucketId,
+                    name = first.bucketName ?: "Sin nombre",
+                    coverUri = first.uri,
+                    isSystem = true,
+                    parentId = null,
+                    isCustom = false
+                )
+            }
+
+        // 🔹 Álbumes personalizados (Room)
+        val customAlbumEntities = albumDao.getAllAlbums()
+        val customAlbums = customAlbumEntities.map { entity ->
+            val coverUri = entity.coverPhotoId?.let { coverId ->
+                mediaPhotos.firstOrNull { it.id == coverId }?.uri
+            }
+            Album(
+                id = entity.id,
+                name = entity.name,
+                coverUri = coverUri,
+                isSystem = false,
+                parentId = entity.parentId,
+                isCustom = true
+            )
+        }
+
+        return (systemAlbums + customAlbums)
+            .sortedBy { it.name.lowercase() }
     }
 
     override suspend fun getPhotosByAlbum(albumId: Long): List<Photo> {
-        return getAllPhotos().filter { it.bucketId == albumId }
+        val mediaPhotos = mediaStore.getAllMediaStorePhotos()
+        val states = photoStateDao.getAll().associateBy { it.id }
+
+        // ¿Es un álbum personalizado?
+        val customAlbum = albumDao.getAlbumById(albumId)
+
+        val filteredMedia = if (customAlbum != null) {
+            val ids = albumDao.getPhotoIdsForAlbum(albumId).toSet()
+            mediaPhotos.filter { it.id in ids }
+        } else {
+            // Bucket del sistema
+            mediaPhotos.filter { it.bucketId == albumId }
+        }
+
+        return filteredMedia.map { m ->
+            val state = states[m.id]
+            m.toDomain(state)
+        }
     }
 
     override suspend fun setPinned(photoId: Long, pinned: Boolean) {
@@ -63,5 +109,22 @@ class DefaultGalleryRepository @Inject constructor(
         val newState = (current ?: PhotoStateEntity(id = photoId))
             .copy(isDeleted = deleted)
         photoStateDao.upsert(newState)
+    }
+
+    override suspend fun createCustomAlbum(name: String, parentId: Long?): Long {
+        val entity = CustomAlbumEntity(
+            name = name,
+            parentId = parentId,
+            coverPhotoId = null
+        )
+        return albumDao.insertAlbum(entity)
+    }
+
+    override suspend fun addPhotoToCustomAlbum(photoId: Long, albumId: Long) {
+        val crossRef = PhotoAlbumCrossRef(
+            albumId = albumId,
+            photoId = photoId
+        )
+        albumDao.insertPhotoAlbumCrossRef(crossRef)
     }
 }

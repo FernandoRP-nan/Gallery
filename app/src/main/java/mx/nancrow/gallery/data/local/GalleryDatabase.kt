@@ -1,19 +1,24 @@
+// mx/nancrow/gallery/data/local/GalleryDatabase.kt
 package mx.nancrow.gallery.data.local
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
 import mx.nancrow.gallery.data.local.dao.PhotoStateDao
+import mx.nancrow.gallery.data.local.dao.AlbumDao
 import mx.nancrow.gallery.data.local.entity.PhotoStateEntity
+import mx.nancrow.gallery.data.local.entity.CustomAlbumEntity
+import mx.nancrow.gallery.data.local.entity.PhotoAlbumCrossRef
 
 @Database(
     entities = [
-        PhotoStateEntity::class
+        PhotoStateEntity::class,
+        CustomAlbumEntity::class,
+        PhotoAlbumCrossRef::class
     ],
-    version = 2,
-    exportSchema = true
+    version = 3,              // ⚠️ súbelo +1 respecto a lo que tengas ahora
+    exportSchema = false
 )
-@TypeConverters(Converters::class)
 abstract class GalleryDatabase : RoomDatabase() {
     abstract fun photoStateDao(): PhotoStateDao
+    abstract fun albumDao(): AlbumDao
 }

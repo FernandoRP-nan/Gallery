@@ -11,6 +11,7 @@ import javax.inject.Singleton
 import mx.nancrow.gallery.data.local.GalleryDatabase
 import mx.nancrow.gallery.data.local.dao.PhotoStateDao
 import mx.nancrow.gallery.data.datasource.MediaStoreDataSource
+import mx.nancrow.gallery.data.local.dao.AlbumDao
 import mx.nancrow.gallery.data.repository.DefaultGalleryRepository
 import mx.nancrow.gallery.data.repository.GalleryRepository
 
@@ -48,15 +49,17 @@ object GalleryDataModule {
     ): MediaStoreDataSource = MediaStoreDataSource(context)
 
     // ---------- REPOSITORY ----------
+
     @Provides
     @Singleton
     fun provideGalleryRepository(
         mediaStoreDataSource: MediaStoreDataSource,
-        photoStateDao: PhotoStateDao
-    ): GalleryRepository {
-        return DefaultGalleryRepository(
+        photoStateDao: PhotoStateDao,
+        albumDao: AlbumDao
+    ): GalleryRepository =
+        DefaultGalleryRepository(
             mediaStore = mediaStoreDataSource,
-            photoStateDao = photoStateDao
+            photoStateDao = photoStateDao,
+            albumDao = albumDao
         )
-    }
 }

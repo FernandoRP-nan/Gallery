@@ -2,8 +2,10 @@
 package mx.nancrow.gallery.data.model
 
 data class Album(
-    val id: Long,                // aquí guardaremos el BUCKET_ID
-    val name: String,            // BUCKET_DISPLAY_NAME
+    val id: Long,
+    val name: String,
     val coverUri: String? = null,
-    val isSystem: Boolean = false
+    val isSystem: Boolean = false,   // true = bucket de MediaStore, false = álbum propio
+    val parentId: Long? = null,      // para subcarpetas (null = raíz)
+    val isCustom: Boolean = false    // true = álbum creado en la app
 )
