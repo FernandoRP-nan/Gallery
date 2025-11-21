@@ -1,17 +1,30 @@
+// mx/nancrow/gallery/ui/screen/collections/CollectionsScreen.kt
 package mx.nancrow.gallery.ui.screen.collections
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
 import mx.nancrow.gallery.ui.components.AlbumRow
 import mx.nancrow.gallery.ui.components.PhotoThumbnail
-import androidx.compose.runtime.getValue
-import androidx.compose.foundation.lazy.items
-import androidx.compose.runtime.LaunchedEffect
-import androidx.hilt.navigation.compose.hiltViewModel
 
 @Composable
 fun CollectionsScreen(
@@ -21,86 +34,108 @@ fun CollectionsScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
 
+    var showCreateDialog by remember { mutableStateOf(false) }
+    var newAlbumName by remember { mutableStateOf("") }
 
-    // 👇 Esto hace que se recargue cada vez que entras a la pantalla
-    LaunchedEffect(Unit) {
-        viewModel.loadData()
+    // ---------- DIÁLOGO CREAR ÁLBUM ----------
+    if (showCreateDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showCreateDialog = false
+                newAlbumName = ""
+            },
+            title = { Text("Nuevo álbum") },
+            text = {
+                OutlinedTextField(
+                    value = newAlbumName,
+                    onValueChange = { newAlbumName = it },
+                    label = { Text("Nombre del álbum") },
+                    singleLine = true
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val name = newAlbumName.trim()
+                        if (name.isNotEmpty()) {
+                            viewModel.createAlbum(name)
+                            showCreateDialog = false
+                            newAlbumName = ""
+                        }
+                    }
+                ) {
+                    Text("Crear")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showCreateDialog = false
+                        newAlbumName = ""
+                    }
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 
+    // ---------- CONTENIDO PRINCIPAL ----------
     LazyColumn {
-
-        // 🔹 1. Sección ANCLADO
-        item {
-            Text(
-                text = "Anclado",
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-        if (state.pinnedPhotos.isEmpty()) {
+        // Sección Anclado
+        if (state.pinnedPhotos.isNotEmpty()) {
             item {
                 Text(
-                    text = "No hay fotos ancladas",
-                    style = MaterialTheme.typography.bodyMedium
+                    "Anclado",
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
-        } else {
             item {
                 LazyRow {
                     items(state.pinnedPhotos) { photo ->
-                        PhotoThumbnail(
-                            photo = photo,
-                            onClick = { onPhotoClick(photo.id) }
-                        )
+                        PhotoThumbnail(photo, onClick = { onPhotoClick(photo.id) })
                     }
                 }
             }
         }
 
-        // 🔹 2. Sección ÁLBUMES
+        // Sección Álbumes
         item {
-            Text(
-                text = "Álbumes",
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-        if (state.albums.isEmpty()) {
-            item {
+            Row(
+                modifier = androidx.compose.ui.Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Text(
-                    text = "No se encontraron álbumes",
-                    style = MaterialTheme.typography.bodyMedium
+                    "Álbumes",
+                    style = MaterialTheme.typography.titleMedium
                 )
+                IconButton(onClick = { showCreateDialog = true }) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Nuevo álbum"
+                    )
+                }
             }
-        } else {
-            items(state.albums) { album ->
-                AlbumRow(
-                    album = album,
-                    onClick = { onAlbumClick(album.id) }
-                )
-            }
+        }
+        items(state.albums) { album ->
+            AlbumRow(
+                album = album,
+                onClick = { onAlbumClick(album.id) }
+            )
         }
 
-        // 🔹 3. Sección ELIMINADO RECIENTEMENTE
-        item {
-            Text(
-                text = "Eliminado recientemente",
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-        if (state.recentlyDeleted.isEmpty()) {
+        // Sección Eliminado recientemente
+        if (state.recentlyDeleted.isNotEmpty()) {
             item {
                 Text(
-                    text = "No hay fotos eliminadas recientemente",
-                    style = MaterialTheme.typography.bodyMedium
+                    "Eliminado recientemente",
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
-        } else {
             item {
                 LazyRow {
                     items(state.recentlyDeleted) { photo ->
-                        PhotoThumbnail(
-                            photo = photo,
-                            onClick = { onPhotoClick(photo.id) }
-                        )
+                        PhotoThumbnail(photo, onClick = { onPhotoClick(photo.id) })
                     }
                 }
             }

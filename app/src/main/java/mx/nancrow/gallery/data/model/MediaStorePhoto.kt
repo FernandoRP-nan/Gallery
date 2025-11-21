@@ -12,5 +12,7 @@ data class MediaStorePhoto(
     val width: Int?,
     val height: Int?,
     val isVideo: Boolean,
-    val durationMillis: Long?
+    val durationMillis: Long?,
+    val relativePath: String?,      // <-- IMPORTANTE
+    val displayName: String?        // <-- IMPORTANTE
 )

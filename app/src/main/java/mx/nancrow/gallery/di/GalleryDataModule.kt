@@ -10,8 +10,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import mx.nancrow.gallery.data.local.GalleryDatabase
 import mx.nancrow.gallery.data.local.dao.PhotoStateDao
+import mx.nancrow.gallery.data.local.dao.AlbumDao         // <-- IMPORTANTE
 import mx.nancrow.gallery.data.datasource.MediaStoreDataSource
-import mx.nancrow.gallery.data.local.dao.AlbumDao
 import mx.nancrow.gallery.data.repository.DefaultGalleryRepository
 import mx.nancrow.gallery.data.repository.GalleryRepository
 
@@ -30,7 +30,7 @@ object GalleryDataModule {
             GalleryDatabase::class.java,
             "gallery.db"
         )
-            .fallbackToDestructiveMigration() // <-- añade esto
+            .fallbackToDestructiveMigration() // si ya lo tienes, mantenlo
             .build()
     }
 
@@ -39,9 +39,12 @@ object GalleryDataModule {
         db: GalleryDatabase
     ): PhotoStateDao = db.photoStateDao()
 
+    @Provides
+    fun provideAlbumDao(
+        db: GalleryDatabase
+    ): AlbumDao = db.albumDao()              // <-- AQUÍ PROVEEMOS AlbumDao
+
     // ---------- DATA SOURCE (MediaStore) ----------
-    // Si tu MediaStoreDataSource ya tiene @Inject constructor,
-    // Hilt puede crearlo solo. Esto es opcional.
     @Provides
     @Singleton
     fun provideMediaStoreDataSource(
@@ -49,17 +52,21 @@ object GalleryDataModule {
     ): MediaStoreDataSource = MediaStoreDataSource(context)
 
     // ---------- REPOSITORY ----------
-
+// mx/nancrow/gallery/di/GalleryDataModule.kt
     @Provides
     @Singleton
     fun provideGalleryRepository(
         mediaStoreDataSource: MediaStoreDataSource,
         photoStateDao: PhotoStateDao,
-        albumDao: AlbumDao
-    ): GalleryRepository =
-        DefaultGalleryRepository(
+        albumDao: AlbumDao,
+        @ApplicationContext context: Context
+    ): GalleryRepository {
+        return DefaultGalleryRepository(
             mediaStore = mediaStoreDataSource,
             photoStateDao = photoStateDao,
-            albumDao = albumDao
+            albumDao = albumDao,
+            appContext = context
         )
+    }
+
 }

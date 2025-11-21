@@ -6,10 +6,10 @@ import androidx.room.Index
 
 @Entity(
     tableName = "photo_album_cross_ref",
-    primaryKeys = ["albumId", "photoId"],
-    indices = [Index("photoId")]
+    primaryKeys = ["albumId", "mediaId"],
+    indices = [Index("mediaId")]
 )
 data class PhotoAlbumCrossRef(
     val albumId: Long,
-    val photoId: Long
+    val mediaId: Long
 )

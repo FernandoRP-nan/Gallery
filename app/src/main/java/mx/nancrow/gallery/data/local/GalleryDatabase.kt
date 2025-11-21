@@ -15,7 +15,7 @@ import mx.nancrow.gallery.data.local.entity.PhotoAlbumCrossRef
         CustomAlbumEntity::class,
         PhotoAlbumCrossRef::class
     ],
-    version = 3,              // ⚠️ súbelo +1 respecto a lo que tengas ahora
+    version = 6,              // ⚠️ súbelo +1 respecto a lo que tengas ahora
     exportSchema = false
 )
 abstract class GalleryDatabase : RoomDatabase() {

@@ -1,3 +1,4 @@
+// mx/nancrow/gallery/ui/screen/collections/CollectionsViewModel.kt
 package mx.nancrow.gallery.ui.screen.collections
 
 import androidx.lifecycle.ViewModel
@@ -29,21 +30,30 @@ class CollectionsViewModel @Inject constructor(
         loadData()
     }
 
-    // 👇 ya no es private
-    fun loadData() {
+    private fun loadData() {
         viewModelScope.launch {
             val photos = repository.getAllPhotos()
             val albums = repository.getAlbums()
 
             _uiState.value = CollectionsUiState(
                 pinnedPhotos = photos.filter { it.isPinned && !it.isDeleted },
+                // aquí van tanto buckets del sistema como álbumes custom
                 albums = albums,
                 recentlyDeleted = photos.filter { it.isDeleted }
             )
         }
     }
 
+    fun createAlbum(name: String) {
+        viewModelScope.launch {
+            // por ahora álbum raíz (sin parentId)
+            repository.createCustomAlbum(name = name, parentId = null)
+            // recargamos datos para que aparezca en la UI
+            loadData()
+        }
+    }
+
     fun onAlbumClick(albumId: Long) {
-        // navegación luego
+        // la navegación la manejas desde el Composable (ya lo haces con onAlbumClick)
     }
 }
