@@ -18,6 +18,9 @@ coil = "2.6.0"
 hilt = "2.51.1"
 hilt-navigation-compose = "1.2.0"
 
+room = "2.6.1"
+
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle" }
 kotlin-android       = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
@@ -77,3 +80,7 @@ junit                = "junit:junit:4.13.2"
 androidx-junit       = "androidx.test.ext:junit:1.1.5"
 androidx-espresso-core = "androidx.test.espresso:espresso-core:3.5.1"
 compose-ui-test      = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "compose" }
+
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }

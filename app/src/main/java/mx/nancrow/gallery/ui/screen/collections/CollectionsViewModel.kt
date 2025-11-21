@@ -29,7 +29,8 @@ class CollectionsViewModel @Inject constructor(
         loadData()
     }
 
-    private fun loadData() {
+    // 👇 ya no es private
+    fun loadData() {
         viewModelScope.launch {
             val photos = repository.getAllPhotos()
             val albums = repository.getAlbums()
@@ -43,6 +44,6 @@ class CollectionsViewModel @Inject constructor(
     }
 
     fun onAlbumClick(albumId: Long) {
-        // luego navegarás al detalle del álbum
+        // navegación luego
     }
 }

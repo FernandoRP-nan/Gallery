@@ -11,22 +11,25 @@ import mx.nancrow.gallery.data.model.Album
 @Composable
 fun AlbumsBottomBar(
     albums: List<Album>,
+    visible: Boolean = true,
     onAlbumClick: (Long) -> Unit
 ) {
-    NavigationBar {
-        albums.forEach { album ->
-            NavigationBarItem(
-                selected = false, // podrías marcar si la foto ya está ahí
-                onClick = { onAlbumClick(album.id) },
-                icon = { /* podrías poner un ícono de folder */ },
-                label = {
-                    Text(
-                        album.name,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            )
+    if (visible){
+        NavigationBar {
+            albums.forEach { album ->
+                NavigationBarItem(
+                    selected = false, // podrías marcar si la foto ya está ahí
+                    onClick = { onAlbumClick(album.id) },
+                    icon = { /* podrías poner un ícono de folder */ },
+                    label = {
+                        Text(
+                            album.name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                )
+            }
         }
     }
 }

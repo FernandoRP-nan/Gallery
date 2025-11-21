@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,6 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 @Composable
 fun PhotoDetailScreen(
     photoId: Long,
+    fromOrganize: Boolean,
     viewModel: PhotoDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -39,6 +42,18 @@ fun PhotoDetailScreen(
             TopAppBar(
                 title = { Text("Detalle") },
                 actions = {
+                    val isPinned = state.photo?.isPinned == true
+
+                    IconButton(onClick = { viewModel.togglePinned() }) {
+                        Icon(
+                            imageVector = if (isPinned)
+                                Icons.Default.Favorite
+                            else
+                                Icons.Default.FavoriteBorder,
+                            contentDescription = if (isPinned) "Quitar de anclado" else "Anclar"
+                        )
+                    }
+
                     IconButton(onClick = { viewModel.deletePhoto() }) {
                         Icon(
                             imageVector = Icons.Default.Delete,
@@ -51,6 +66,7 @@ fun PhotoDetailScreen(
         bottomBar = {
             AlbumsBottomBar(
                 albums = state.targetAlbums,
+                visible = fromOrganize,
                 onAlbumClick = { albumId -> viewModel.moveToAlbum(albumId) }
             )
         }
