@@ -30,4 +30,17 @@ interface GalleryRepository {
         photoId: Long,
         albumId: Long
     ): MoveResult
+
+    // ---------- NUEVO: soporte para paging en Fotos ----------
+    /**
+     * Página de fotos para la pantalla principal (Fotos).
+     * Sólo debería devolver fotos que NO estén marcadas como eliminadas.
+     */
+    suspend fun getPhotosPage(offset: Int, limit: Int): List<Photo>
+
+    /**
+     * Número total de fotos visibles en la pantalla principal.
+     * (normalmente, "no eliminadas").
+     */
+    suspend fun getPhotosCount(): Int
 }

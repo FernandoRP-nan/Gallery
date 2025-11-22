@@ -1,8 +1,8 @@
 package mx.nancrow.gallery.ui.screen.photos
 
-import mx.nancrow.gallery.data.model.Photo
 
 data class PhotosUiState(
-    val photos: List<Photo> = emptyList(),
-    val selectedPhotoIds: Set<Long> = emptySet()
+    val selectedPhotoIds: Set<Long> = emptySet(),
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
 )

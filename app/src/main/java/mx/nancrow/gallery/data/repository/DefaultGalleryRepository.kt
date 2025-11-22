@@ -355,4 +355,29 @@ class DefaultGalleryRepository @Inject constructor(
             )
         }
     }
+
+    // ========== NUEVO: MÉTODOS PARA PAGING EN FOTOS ==========
+
+    override suspend fun getPhotosPage(offset: Int, limit: Int): List<Photo> {
+        val mediaPage = mediaStore.getPage(offset, limit)
+        val states = photoStateDao.getAll().associateBy { it.id }
+
+        return mediaPage.mapNotNull { m ->
+            val state = states[m.id]
+            val photo = m.toDomain(state)
+            // En la pantalla de Fotos NO mostramos los eliminados
+            if (photo.isDeleted) null else photo
+        }
+    }
+
+    override suspend fun getPhotosCount(): Int {
+        // Cuenta total de fotos NO eliminadas para la pantalla principal
+        val media = mediaStore.getAllMediaStorePhotos()
+        val states = photoStateDao.getAll().associateBy { it.id }
+        return media.count { m ->
+            val state = states[m.id]
+            val deleted = state?.isDeleted ?: false
+            !deleted
+        }
+    }
 }
